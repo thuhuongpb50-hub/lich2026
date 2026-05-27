@@ -1,0 +1,349 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Lịch 2026 Premium</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:
+        radial-gradient(circle at top left,#1e3c72,#0f2027);
+    min-height:100vh;
+    padding:30px;
+    color:white;
+}
+
+/* HEADER */
+
+.header{
+    text-align:center;
+    margin-bottom:35px;
+}
+
+.header h1{
+    font-size:42px;
+    font-weight:700;
+    letter-spacing:2px;
+    margin-bottom:10px;
+    background:linear-gradient(to right,#ffffff,#7dd3fc);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.header p{
+    color:#cbd5e1;
+    font-size:15px;
+}
+
+/* CALENDAR GRID */
+
+.calendar-container{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(350px,1fr));
+    gap:25px;
+}
+
+/* MONTH CARD */
+
+.month{
+    backdrop-filter:blur(15px);
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:24px;
+    padding:22px;
+    box-shadow:
+        0 10px 30px rgba(0,0,0,0.25),
+        inset 0 1px 1px rgba(255,255,255,0.08);
+
+    transition:0.35s;
+}
+
+.month:hover{
+    transform:translateY(-8px);
+    box-shadow:
+        0 20px 40px rgba(0,0,0,0.4);
+}
+
+.month-title{
+    text-align:center;
+    margin-bottom:18px;
+}
+
+.month-title h2{
+    font-size:24px;
+    font-weight:600;
+    color:white;
+}
+
+/* WEEKDAYS */
+
+.weekdays,
+.days{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:8px;
+}
+
+.weekdays div{
+    text-align:center;
+    font-size:13px;
+    font-weight:600;
+    color:#93c5fd;
+    padding:10px 0;
+}
+
+/* DAY CARD */
+
+.day{
+    min-height:90px;
+    border-radius:18px;
+    padding:8px;
+    position:relative;
+    overflow:hidden;
+
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.1);
+
+    transition:0.25s;
+}
+
+.day:hover{
+    transform:scale(1.05);
+    background:rgba(255,255,255,0.15);
+    border:1px solid rgba(255,255,255,0.25);
+}
+
+/* GLOW EFFECT */
+
+.day::before{
+    content:'';
+    position:absolute;
+    top:-50%;
+    left:-50%;
+    width:200%;
+    height:200%;
+    background:linear-gradient(
+        45deg,
+        transparent,
+        rgba(255,255,255,0.06),
+        transparent
+    );
+    transform:rotate(25deg);
+}
+
+/* SOLAR */
+
+.solar{
+    font-size:20px;
+    font-weight:700;
+    color:white;
+    position:relative;
+    z-index:2;
+}
+
+/* LUNAR */
+
+.lunar{
+    font-size:11px;
+    color:#fca5a5;
+    margin-top:2px;
+    position:relative;
+    z-index:2;
+}
+
+/* NOTE */
+
+.note{
+    margin-top:8px;
+    font-size:10px;
+    color:#fde68a;
+    font-weight:600;
+    line-height:1.4;
+    position:relative;
+    z-index:2;
+}
+
+/* WEEKEND */
+
+.weekend{
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,99,132,0.18),
+            rgba(255,255,255,0.05)
+        );
+}
+
+/* HOLIDAY */
+
+.holiday{
+    border:1px solid rgba(255,215,0,0.5);
+    box-shadow:0 0 12px rgba(255,215,0,0.2);
+}
+
+/* EMPTY */
+
+.empty{
+    background:transparent;
+    border:none;
+    box-shadow:none;
+}
+
+/* FOOTER */
+
+.footer{
+    text-align:center;
+    margin-top:40px;
+    color:#cbd5e1;
+    font-size:13px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>📅 LỊCH ÂM DƯƠNG 2026</h1>
+    <p>Thiết kế Premium Glassmorphism • HTML CSS JavaScript</p>
+</div>
+
+<div class="calendar-container" id="calendar"></div>
+
+<div class="footer">
+    © 2026 Premium Calendar UI
+</div>
+
+<script>
+
+/* GHI CHÚ */
+
+const notes = {
+    "2026-01-01":"🎉 Tết Dương lịch",
+    "2026-02-14":"❤️ Valentine",
+    "2026-02-17":"🧧 Tết Nguyên Đán",
+    "2026-03-08":"🌷 Quốc tế phụ nữ",
+    "2026-04-30":"🇻🇳 Giải phóng miền Nam",
+    "2026-05-01":"👷 Quốc tế lao động",
+    "2026-09-02":"🎆 Quốc khánh",
+    "2026-11-20":"🍎 Nhà giáo VN",
+    "2026-12-25":"🎄 Giáng sinh"
+};
+
+/* ÂM LỊCH GIẢ LẬP */
+
+function getLunarDate(day){
+    const lunarDay = ((day - 1) % 30) + 1;
+    const lunarMonth = Math.floor(day / 30) + 1;
+    return lunarDay + "/" + lunarMonth;
+}
+
+const months = [
+    "Tháng 1","Tháng 2","Tháng 3","Tháng 4",
+    "Tháng 5","Tháng 6","Tháng 7","Tháng 8",
+    "Tháng 9","Tháng 10","Tháng 11","Tháng 12"
+];
+
+const weekdays = ["CN","T2","T3","T4","T5","T6","T7"];
+
+const calendar = document.getElementById("calendar");
+
+/* TẠO 12 THÁNG */
+
+for(let month=0; month<12; month++){
+
+    const monthDiv = document.createElement("div");
+    monthDiv.className = "month";
+
+    const title = document.createElement("div");
+    title.className = "month-title";
+    title.innerHTML = `<h2>${months[month]} 2026</h2>`;
+
+    monthDiv.appendChild(title);
+
+    /* WEEKDAYS */
+
+    const weekDiv = document.createElement("div");
+    weekDiv.className = "weekdays";
+
+    weekdays.forEach(day=>{
+        const d = document.createElement("div");
+        d.innerText = day;
+        weekDiv.appendChild(d);
+    });
+
+    monthDiv.appendChild(weekDiv);
+
+    /* DAYS */
+
+    const daysDiv = document.createElement("div");
+    daysDiv.className = "days";
+
+    const firstDay = new Date(2026, month, 1).getDay();
+    const totalDays = new Date(2026, month + 1, 0).getDate();
+
+    /* Ô TRỐNG */
+
+    for(let i=0;i<firstDay;i++){
+        const empty = document.createElement("div");
+        empty.className = "day empty";
+        daysDiv.appendChild(empty);
+    }
+
+    /* NGÀY */
+
+    for(let day=1; day<=totalDays; day++){
+
+        const dateObj = new Date(2026, month, day);
+
+        const dateString =
+            `2026-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+
+        const dayDiv = document.createElement("div");
+        dayDiv.className = "day";
+
+        /* WEEKEND */
+
+        if(dateObj.getDay() === 0 || dateObj.getDay() === 6){
+            dayDiv.classList.add("weekend");
+        }
+
+        /* HOLIDAY */
+
+        if(notes[dateString]){
+            dayDiv.classList.add("holiday");
+        }
+
+        dayDiv.innerHTML = `
+            <div class="solar">${day}</div>
+            <div class="lunar">Âm: ${getLunarDate(day)}</div>
+            ${notes[dateString]
+                ? `<div class="note">${notes[dateString]}</div>`
+                : ''
+            }
+        `;
+
+        daysDiv.appendChild(dayDiv);
+    }
+
+    monthDiv.appendChild(daysDiv);
+    calendar.appendChild(monthDiv);
+}
+
+</script>
+
+</body>
+</html>
+
